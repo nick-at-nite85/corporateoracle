@@ -364,23 +364,50 @@
     gap: 10px;
   }
 
-  .share-confirm {
-    margin-top: 10px;
+  .share-panel {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    box-shadow: 0 0 0 1px rgba(245, 197, 24, 0.15) inset, 0 0 18px rgba(245, 197, 24, 0.12);
     text-align: center;
-    font-size: 13px;
-    line-height: 1.4;
-    font-family: var(--font-body);
-    color: var(--yellow);
-    text-shadow: 0 0 6px rgba(245, 197, 24, 0.4);
     opacity: 0;
     max-height: 0;
     overflow: hidden;
-    transition: opacity 0.25s ease, max-height 0.25s ease;
+    transition: opacity 0.25s ease, max-height 0.3s ease;
   }
-  .share-confirm.visible {
+  .share-panel.visible {
     opacity: 1;
-    max-height: 70px;
+    max-height: 340px;
   }
+  .share-panel p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+  .share-panel .checkmark {
+    color: var(--yellow);
+    text-shadow: 0 0 6px rgba(245, 197, 24, 0.5);
+  }
+  .share-fallback-text {
+    display: block;
+    width: 100%;
+    min-height: 90px;
+    margin-bottom: 14px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  .share-fallback-text[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -440,7 +467,11 @@
         <button id="subscribe-btn">Subscribe</button>
       </div>
     </div>
-    <div id="share-confirm" class="share-confirm" role="status" aria-live="polite"></div>
+    <div id="share-panel" class="share-panel" role="status" aria-live="polite">
+      <p id="share-panel-message"></p>
+      <textarea id="share-fallback-text" class="share-fallback-text" readonly hidden></textarea>
+      <button id="open-linkedin-btn">Open LinkedIn &rarr;</button>
+    </div>
   </div>
 
 </div>
@@ -800,27 +831,48 @@
       "\n\nWhat's next for your career? Consult the Oracle at straycurrents.com";
   }
 
-  const shareConfirmEl = document.getElementById('share-confirm');
-  let shareConfirmTimeout = null;
+  // Share is a two-step flow: Share copies the reading and explains what
+  // to do with it; only the follow-up click opens LinkedIn. This way the
+  // "your reading is copied" instruction is read *before* the LinkedIn tab
+  // steals focus, instead of racing it.
+  const sharePanelEl = document.getElementById('share-panel');
+  const sharePanelMessageEl = document.getElementById('share-panel-message');
+  const shareFallbackTextEl = document.getElementById('share-fallback-text');
+  const openLinkedInBtn = document.getElementById('open-linkedin-btn');
 
-  function showShareMessage(message) {
-    shareConfirmEl.textContent = message;
-    shareConfirmEl.classList.add('visible');
+  function getLinkedInUrl() {
+    return 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(SHARE_URL);
+  }
+
+  function showSharePanel(message, fallbackText) {
+    sharePanelMessageEl.innerHTML = message;
+
+    if (fallbackText) {
+      shareFallbackTextEl.value = fallbackText;
+      shareFallbackTextEl.hidden = false;
+    } else {
+      shareFallbackTextEl.hidden = true;
+      shareFallbackTextEl.value = '';
+    }
+
+    sharePanelEl.classList.add('visible');
     notifyHeightChange();
 
-    clearTimeout(shareConfirmTimeout);
-    shareConfirmTimeout = setTimeout(() => {
-      shareConfirmEl.classList.remove('visible');
-      notifyHeightChange();
-    }, 3500);
+    if (fallbackText) {
+      shareFallbackTextEl.select();
+    }
+  }
+
+  function hideSharePanel() {
+    sharePanelEl.classList.remove('visible');
+    notifyHeightChange();
   }
 
   document.getElementById('share-btn').addEventListener('click', () => {
     const shareText = buildShareText();
-    const linkedInUrl = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(SHARE_URL);
 
-    // Copy first, while the document still has focus — some browsers
-    // refuse clipboard writes once focus has moved to a newly opened tab.
+    // While the document still has focus (no tab has opened yet), so the
+    // clipboard write isn't competing with a focus change.
     let clipboardPromise;
     try {
       clipboardPromise = navigator.clipboard.writeText(shareText);
@@ -828,16 +880,18 @@
       clipboardPromise = Promise.reject(err);
     }
 
-    // Open synchronously, in the same click handler, so popup blockers
-    // treat this as a direct result of the user's gesture. A new tab (not
-    // target="_top") keeps the game running behind LinkedIn's composer.
-    window.open(linkedInUrl, '_blank', 'noopener');
-
     clipboardPromise.then(() => {
-      showShareMessage('Copied! Paste it into your post.');
+      showSharePanel('<span class="checkmark">&#10003;</span> Your reading is copied! Click below to open LinkedIn, then paste (Cmd/Ctrl+V) your fortune into the post.');
     }).catch(() => {
-      showShareMessage("Couldn't auto-copy — copy your reading manually to paste it in.");
+      showSharePanel("Couldn't auto-copy your reading. Select and copy the text below, then open LinkedIn and paste it into your post.", shareText);
     });
+  });
+
+  openLinkedInBtn.addEventListener('click', () => {
+    // A new tab (not target="_top") keeps the game running behind
+    // LinkedIn's composer.
+    window.open(getLinkedInUrl(), '_blank', 'noopener');
+    hideSharePanel();
   });
 
   document.getElementById('subscribe-btn').addEventListener('click', () => {
