@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Corporate Oracle</title>
+<style>
+  /* ---------- Stage 2: Stray Currents visual design pass ---------- */
+  :root {
+    --bg: #0d0d0d;
+    --bg-card: #161616;
+    --border: #2a2a2a;
+    --yellow: #f5c518;
+    --yellow-soft: rgba(245, 197, 24, 0.35);
+    --text: #ffffff;
+    --muted: #8a8a8a;
+    --font-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Arial Narrow', sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  @media (min-width: 601px) {
+    body { padding: 32px 24px; }
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- Screen 1: Greeting ---- */
+  .cityscape {
+    font-size: 30px;
+    text-align: center;
+    letter-spacing: 6px;
+    position: relative;
+    padding-bottom: 14px;
+    margin-bottom: 8px;
+  }
+  .cityscape::after {
+    content: "";
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 0;
+    height: 6px;
+    background: var(--yellow);
+    filter: blur(9px);
+    opacity: 0.55;
+    border-radius: 50%;
+  }
+
+  .oracle-figure {
+    text-align: center;
+    margin: 4px 0 10px;
+  }
+  .oracle-figure .businessman {
+    font-size: 64px;
+    display: block;
+    filter: drop-shadow(0 0 6px rgba(245, 197, 24, 0.25));
+  }
+  .oracle-figure .crystalball {
+    font-size: 44px;
+    display: block;
+    margin-top: -8px;
+    animation: ballPulse 3s ease-in-out infinite;
+  }
+  @keyframes ballPulse {
+    0%, 100% {
+      text-shadow: 0 0 10px var(--yellow-soft), 0 0 20px rgba(245, 197, 24, 0.2);
+      filter: brightness(1);
+    }
+    50% {
+      text-shadow: 0 0 22px var(--yellow), 0 0 42px rgba(245, 197, 24, 0.6);
+      filter: brightness(1.15);
+    }
+  }
+
+  .speech-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 18px 0;
+    background: var(--bg-card);
+    min-height: 60px;
+    font-style: italic;
+    color: var(--text);
+    box-shadow: 0 0 0 1px rgba(245, 197, 24, 0.15) inset, 0 0 18px rgba(245, 197, 24, 0.12);
+  }
+
+  .name-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  input[type="text"] {
+    font-size: 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font-body);
+    background: var(--bg-card);
+    color: var(--text);
+    outline: none;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  input[type="text"]::placeholder { color: var(--muted); }
+  input[type="text"]:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 1px var(--yellow), 0 0 14px rgba(245, 197, 24, 0.4);
+  }
+
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  button {
+    font-family: var(--font-display);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 15px;
+    padding: 12px 20px;
+    border: 1px solid var(--yellow);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--yellow);
+    cursor: pointer;
+    transition: box-shadow 0.2s, background 0.2s;
+  }
+  button:hover:not(:disabled) {
+    box-shadow: 0 0 10px rgba(245, 197, 24, 0.5), 0 0 22px rgba(245, 197, 24, 0.25);
+    background: rgba(245, 197, 24, 0.08);
+  }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ---- Screen 2: Fortune ---- */
+  .header-block {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .header-block .presents {
+    font-family: var(--font-display);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+  .header-block .title {
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    text-shadow: 0 0 8px rgba(245, 197, 24, 0.4), 0 0 18px rgba(245, 197, 24, 0.2);
+    margin: 6px 0;
+    line-height: 1.3;
+  }
+  .header-block .fortune-of {
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .instruction {
+    text-align: center;
+    font-style: italic;
+    margin: 14px 0;
+    color: var(--muted);
+  }
+
+  /* Cards: mobile-first = stacked column */
+  .cards-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 18px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 1000px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 320px;
+    min-height: 160px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--text);
+    transition: box-shadow 0.25s, opacity 0.25s, border-color 0.25s;
+  }
+
+  .card.disabled { cursor: not-allowed; opacity: 0.4; }
+  .card.is-animating { pointer-events: none; }
+
+  /* Face-down cards: lightning bolt, humming with yellow neon. */
+  .card-back {
+    font-size: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    color: var(--yellow);
+    border-color: rgba(245, 197, 24, 0.3);
+    box-shadow: 0 0 10px rgba(245, 197, 24, 0.25), 0 0 22px rgba(245, 197, 24, 0.12);
+    text-shadow: 0 0 10px rgba(245, 197, 24, 0.6);
+  }
+  .card-back.eligible {
+    animation: boltIdle 2.4s ease-in-out infinite;
+  }
+  .card-back.eligible:hover {
+    box-shadow: 0 0 18px rgba(245, 197, 24, 0.6), 0 0 36px rgba(245, 197, 24, 0.3);
+  }
+  .card-back.disabled {
+    color: #555;
+    border-color: var(--border);
+    box-shadow: none;
+    text-shadow: none;
+    animation: none;
+  }
+  @keyframes boltIdle {
+    0%, 100% { box-shadow: 0 0 10px rgba(245, 197, 24, 0.25), 0 0 22px rgba(245, 197, 24, 0.12); }
+    50% { box-shadow: 0 0 18px rgba(245, 197, 24, 0.5), 0 0 34px rgba(245, 197, 24, 0.25); }
+  }
+
+  /* Reveal sequence: a glow pulse ("divining"), then a 3D flip. */
+  .card.is-divining {
+    animation: cardDivine 0.5s ease-in-out;
+  }
+  @keyframes cardDivine {
+    0% { box-shadow: 0 0 10px rgba(245, 197, 24, 0.25), 0 0 22px rgba(245, 197, 24, 0.12); }
+    60% { box-shadow: 0 0 26px rgba(245, 197, 24, 0.8), 0 0 50px rgba(245, 197, 24, 0.5); }
+    100% { box-shadow: 0 0 10px rgba(245, 197, 24, 0.25), 0 0 22px rgba(245, 197, 24, 0.12); }
+  }
+  .card.is-flipping {
+    animation: cardFlip 0.5s ease-in-out;
+  }
+  @keyframes cardFlip {
+    0% { transform: rotateY(0deg); }
+    50% { transform: rotateY(90deg); }
+    100% { transform: rotateY(0deg); }
+  }
+
+  .card-front {
+    border-color: rgba(245, 197, 24, 0.3);
+    box-shadow: 0 0 12px rgba(245, 197, 24, 0.15);
+    cursor: default;
+  }
+  .card-front .emoji {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 8px;
+    text-shadow: 0 0 14px rgba(245, 197, 24, 0.5);
+  }
+  .card-front .card-title {
+    font-family: var(--font-display);
+    font-weight: normal;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .card-front .orientation {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    text-shadow: 0 0 8px rgba(245, 197, 24, 0.5);
+    margin-bottom: 10px;
+  }
+  .card-front .blurb {
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .card-front .reading {
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    margin-bottom: 10px;
+    padding-left: 10px;
+    border-left: 3px solid transparent;
+  }
+  .card-front .reading .reading-label { font-weight: bold; }
+  .card-front .reading.drawn {
+    color: var(--text);
+    font-weight: 600;
+    border-left-color: var(--yellow);
+  }
+  .card-front .reading.drawn .reading-label { color: var(--yellow); }
+  .card-front .reading.not-drawn {
+    color: var(--muted);
+    opacity: 0.7;
+    font-weight: normal;
+  }
+
+  .position-label {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    letter-spacing: 3px;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    text-shadow: 0 0 8px rgba(245, 197, 24, 0.35);
+  }
+
+  /* Desktop: three columns side by side */
+  @media (min-width: 601px) {
+    .cards-wrap {
+      flex-direction: row;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .card-slot {
+      flex: 1;
+      max-width: 320px;
+    }
+  }
+
+  .bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 26px;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .bottom-bar .right-buttons {
+    display: flex;
+    gap: 10px;
+  }
+
+  .share-confirm {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+    font-family: var(--font-body);
+    color: var(--yellow);
+    text-shadow: 0 0 6px rgba(245, 197, 24, 0.4);
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.25s ease, max-height 0.25s ease;
+  }
+  .share-confirm.visible {
+    opacity: 1;
+    max-height: 70px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ============== SCREEN 1: GREETING ============== -->
+  <div id="screen-greeting" class="screen active">
+    <div class="cityscape">🏢 🏬 🏙️ 🏬 🏢</div>
+
+    <div class="oracle-figure">
+      <span class="businessman">🕴️</span>
+      <span class="crystalball">🔮</span>
+    </div>
+
+    <div id="greeting-speech" class="speech-box"></div>
+
+    <div class="name-row">
+      <input type="text" id="name-input" placeholder="Your name" maxlength="40">
+    </div>
+
+    <div class="btn-row">
+      <button id="next-btn">Next &rarr;</button>
+      <button id="shuffle-btn" hidden>Shuffle the Cards</button>
+    </div>
+  </div>
+
+  <!-- ============== SCREEN 2: FORTUNE ============== -->
+  <div id="screen-fortune" class="screen">
+    <div class="header-block">
+      <div class="presents">StrayCurrents.com presents</div>
+      <div class="title">The Corporate Oracle: What's Next for Your Career?</div>
+      <div class="fortune-of" id="fortune-of-name"></div>
+    </div>
+
+    <div class="instruction">Tap each card to reveal your fortune.</div>
+
+    <div class="cards-wrap">
+      <div class="card-slot">
+        <div class="card card-back" data-index="0" id="card-0">⚡</div>
+        <div class="position-label">Past</div>
+      </div>
+      <div class="card-slot">
+        <div class="card card-back" data-index="1" id="card-1">⚡</div>
+        <div class="position-label">Present</div>
+      </div>
+      <div class="card-slot">
+        <div class="card card-back" data-index="2" id="card-2">⚡</div>
+        <div class="position-label">Future</div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button id="reshuffle-btn">Reshuffle</button>
+      <div class="right-buttons">
+        <button id="share-btn">Share</button>
+        <button id="subscribe-btn">Subscribe</button>
+      </div>
+    </div>
+    <div id="share-confirm" class="share-confirm" role="status" aria-live="polite"></div>
+  </div>
+
+</div>
+
+<script>
+  // ============================================================
+  //  SHARE CONFIGURATION
+  // ============================================================
+  // PLACEHOLDER — replace with the published Ghost post URL before launch
+  const SHARE_URL = "https://www.straycurrents.com/";
+
+  // ============================================================
+  //  DATA
+  // ============================================================
+  const CARDS = [
+    {
+      num: "0", title: "The Intern", emoji: "🐣",
+      blurb: "She's cheery and bright, full of newly acquired knowledge, and ready to make her first foray into the wild world of corporate. It's her junior year of undergrad. She carries a twinkle of optimism in her eyes, walks with pep in her step, and she's got a mountain of debt waiting to come due that she does her best not to think about. She isn't ensnared in any office politics or burdened with the unspoken rules of the office social codes. Perhaps it's for this reason more than her \"go-getter\" energy that she is beloved by all: she's not a threat. Yet.",
+      upright: "a fresh start, beginner's luck, fearlessness born of ignorance, the world is your oyster.",
+      reversed: "nepotism, debt, grad school, a dead-end. AI is the only intern we need now."
+    },
+    {
+      num: "I", title: "The Founder", emoji: "🏆",
+      blurb: "He was once armed with a prospectus, a dream, and someone else's money. Now he mostly just holds onto things, like his yellowing rolodex, what's left of his hairline, and a wall of glass awards you once mistook for a paperweight collection. But *back in the day!* Oh, you should have seen him then. The founder had the ego and chutzpah to build a small consulting firm into a real, honest to God all-American, bona fide company. His idea from 1983 is still humming along. For now. If it all goes belly up, he's got oodles of cash. And if things get really bad, he could always sell the client data.",
+      upright: "vision, manifestation, force of will, unbridled hubris. Opportunity born from the \"right place, right time.\" Achievement via legacy.",
+      reversed: "smoke and mirrors, divorce, self-aggrandizing LinkedIn posts ghostwritten by Claude that use the word \"throughline\" too much."
+    },
+    {
+      num: "II", title: "The Water Cooler", emoji: "☕",
+      blurb: "What is this, the '90s? It's a Keurig. The machine stands in the break room, a respite, an oasis, surrounded by a mysterious and unflinching puddle of water. It is the veil between the official story and the true one, dispensing shitty coffee and an endless amount of landfill-bound plastic in exchange for gossip, news, and information.",
+      upright: "the intel before the announcement. News, vigilance, spying, and hearsay. Also: acid reflux, bad breath, and serious heartburn.",
+      reversed: "deadly rumors, passive-aggressive backstabbing, misinformation. Also: that one off-brand K-cup, artificially flavored to the point you wonder if the creators ever tasted the real thing. It's probably hazelnut."
+    },
+    {
+      num: "III", title: "The Admin", emoji: "🐄",
+      blurb: "She's the den mother of your team. She's the iron-fisted ruler of calendars, wielder of birthday and work anniversary reminders. She's the keeper of the good conference room. She also possesses the key to getting you a one-on-one with your boss's boss. If you double-cross her, you can kiss your ass goodbye.",
+      upright: "a golden halo of protection, access, provision. Additional divinatory meanings suggest that the querent may be building too much of his/her identity around worthless desk tchotchkes with a vague theme, usually animal in nature. In particular: cows, pigs, or roosters.",
+      reversed: "a lack of upper-management access, a downgraded cubicle assignment far from any windows, a \"Secret Santa\" that doesn't even know you; in some cases: a slow, steady slide toward termination."
+    },
+    {
+      num: "IV", title: "The Satellite", emoji: "🛰️",
+      blurb: "He's a high-ranking leader with an even higher profile, an unlimited budget, and no internal filter. You know him from the all-team calls, where he yammers well past his allotted time about a strategy he clearly doesn't understand, oblivious to a polite and captive audience. In short, he's an idiot. Will he ever be exposed as the fraud he is? *Not bloody likely!* His social capital in the C-suite is unparalleled, and social capital has never once required competence, just a lunch meeting. When he ruins whatever team he's \"leading,\" there are no consequences, only a lateral move. Like clockwork, he's reassigned to a fresh corner of the org every eleven months, handed a new team that doesn't know him yet, a clean slate he'll ruin on schedule. He'll never touch grass again. This man stays in orbit forever.",
+      upright: "untouchable, a buffoon, charming mostly on account of his stupidity. The next high-profile seat is a single phone call away.",
+      reversed: "you report to him now, and you inherit the space junk he floats above."
+    },
+    {
+      num: "V", title: "The Category Manager", emoji: "📊",
+      blurb: "She's a third party agent. She holds the sacred scrolls known as the \"vendor list\" and the approved-supplier doctrine. You cannot help but notice that she's more intelligent than most of your internal team, and has access to sophisticated data analytics tools one would think your own Fortune 500 would have bought years ago. Every few years the company decides the Cat-Mans are redundant and moves to cut them loose. But the Category Manager is a survivor. Your company has never figured out how to recreate her job in house. Maybe AI will be the final fatal blow? Doubtful. She popped up on your Hinge feed once but you opted against sending a rose. Because that would be weird. Right?",
+      upright: "intelligence, data, orthodoxy, playing by the rules. The patience to carry lazy buyers.",
+      reversed: "un-dimensioned product vectors, death by committee, and new products no one wants, like Pop-Tart flavored beef jerky."
+    },
+    {
+      num: "VI", title: "The Work Spouse", emoji: "💍",
+      blurb: "They're married. To other people. In real life. No matter, this relationship is the work spouse. They have lunch together, help each other out with PowerPoint decks, and are frequently gossiping at each other's desks throughout the day, peppered with so many inside jokes that it's as if they're speaking in foreign tongues. Their giggles and snickers punctuate the sleepy, post-lunch atmosphere to the annoyance of everyone around them. There's speculation as to whether or not they're, you know, having an actual affair. They know that the rest of their team hates them *just a little bit*, which only makes the bond stronger. At least they're fodder for the break room.",
+      upright: "connection, alliances, chemistry, emotional cheating. Additionally: laughter, soulmates, and private Slack channels.",
+      reversed: "public spectacle, nuisance, affairs, divorce. Doom and heartbreak are almost certain if The Re-Org card is revealed anywhere in the querent's spread."
+    },
+    {
+      num: "VII", title: "The Chief of Staff", emoji: "😓",
+      blurb: "She got the job a decade ago, fresh off an online MBA and a flawless reputation as a strategic leader, the kind of operator who could hold two contradictory priorities in each hand and drive them forward with sharp intelligence and polished swagger. She thought the CoS gig was a short ride to VP. That was eight years ago. Since then the reins have been taken from her one at a time: senior level re-shuffling redrew her mandates, opaque ownership and responsibilities erased her early wins. A series of micro-managing bosses effectively undid her work or simply sopped up the credit. The role demands she grin and bear it. So she shifted her strategy: survival. Busywork and endless deck-building aid her in the illusion of progress. Her husband is having a midlife crisis, \"finding himself\" part-time behind the wheel of an Uber and as the bass guitar player in a Styx cover band. She has three kids. She is the breadwinner. She still holds the cart together by force of will, because the only other option is watching everything split in two.",
+      upright: "internal conflict, heavy burdens, control maintained at ruinous expense, ambition that fossilized years ago into stone.",
+      reversed: "the same. The meaning of the card does not waver."
+    },
+    {
+      num: "VIII", title: "Sally from Accounting", emoji: "🥷",
+      blurb: "Everybody knows Sally. She's been in the same role in the same company for so long, her employee badge number carries two fewer digits than everyone else's. She knows the weird path to find that one file everybody still uses that, for some reason, never migrated out of the S: drive. Sally's the only one who can fix the Excel file with the monstrous macro running behind it (she didn't create it but she's still friends with the guy who did, long since retired). She accrues vacation time at such staggering rates that she hasn't had to work a Friday in over a decade, which no one begrudges because she does her job and two more like a ninja. Her anecdotes about the company paint a picture so different than the one before you that you wonder if she's pulling your leg. Once she mentioned her pension, something previously believed to be a mythical legend.",
+      upright: "quiet mastery, earned wisdom, practical and pragmatic experience. Also: stealth wealth despite an entry-level title.",
+      reversed: "a routine teeth cleaning that leads to an additional day off that week. Constantly talking on mute during Zoom calls."
+    },
+    {
+      num: "IX", title: "The Out of Office", emoji: "🏝️",
+      blurb: "You're 98% done with a project that you've been relentlessly driving for eighteen months. It was a bear. You've had nightmares about it. It's caused numerous conflicts with your spouse. Finally, the end is clearly in sight, which is great because your boss has been breathing down your neck about it for weeks. All that's left is for Rick from legal to sign off. The only problem: he's got an auto-reply set up for a ten-day vacation in the Poconos. Didn't Rick just get back from a trip to Yellowstone? What's his fucking *deal*?",
+      upright: "delays outside your control; unanticipated roadblocks; rage at inertia.",
+      reversed: "you're the Rick. Someone desperately needs you to complete a task. Forget about it: you're on vacation! Who are we kidding? We both know you'll check your email every hour on the hour and respond diligently. Your wife reminds you this is exactly what the therapist was talking about in couples' counseling."
+    },
+    {
+      num: "X", title: "The Boomerang", emoji: "🪃",
+      blurb: "She was in upper-middle management and had a vague job title and an even hazier set of core responsibilities and deliverables. Her job seemed to pertain to coordination and collaboration with an equally mundane roster of cross-functional teams across the org. Charles from operations once described her personality akin to \"flat, room temperature 7Up.\" He was right on the money. Out of nowhere, she got a sweetheart job offer and took it to a lot of pomp and circumstance. Her obligatory \"bittersweet, so blessed\" LinkedIn announcement got an impressive amount of likes and hearts. Yadda yadda. Everyone forgot about her seconds after she turned in her laptop and badge, only to see *another* LinkedIn update a mere eighteen months later: she's coming back! And it's a promotion! \"Feels so good to be coming home.\" More likes. More hearts. What happened there, exactly?",
+      upright: "mediocrity, undeserved attention, success through excessive blandness.",
+      reversed: "boomerangs don't always come back."
+    },
+    {
+      num: "XI", title: "The Open Door Policy", emoji: "🚪",
+      blurb: "The company really wants you to understand that they have a strict open door policy. To make sure you know this, you must take a quiz about the open door policy every ninety days. It's one of those video modules that doesn't allow you to skip any content even though you'd have to be braindead to fail the questionnaire at the end. If you don't comply with the training, HR or your boss will chew you out. Really, it's for your own good. If you have an issue --- any issue --- you should absolutely feel comfortable bringing it to HR. So you do. HR listens and nods. HR has a way of rephrasing everything you say back to you so that it makes you feel like a moron for bringing it up. \"What I'm hearing is that you feel that you got a poor annual performance review, and that,\" she pauses, checking her notes, \"your contributions weren't appropriately 'recognized.' Do you mean *beyond* the twenty-five-cent raise you received? Because I have to say, just between us: that's what most people got. If they were lucky.\" While it's not said outright, any conversation you have with HR is replayed straight to your boss's boss, and to a meeting the company calls \"mediation,\" where you will sit across from HR and your boss and slowly come to understand that you are a problem with a paper trail.",
+      upright: "shooting yourself in the foot. A mistake instantly revealed.",
+      reversed: "talk masquerading as progress. A problem neither party is capable of solving."
+    },
+    {
+      num: "XII", title: "The LOA", emoji: "🩼",
+      blurb: "He initially took two weeks off to help his ailing mother in Florida. No biggie. Then his wife had the baby. There were some complications, so he went on an extended paternity LOA. You've been covering for him for over four months, but you're truly glad to hear that everyone is happy, healthy, and doing well. Then, the Sunday before his return, he gets into a fender-bender (not his fault). It's going to be at least another four months of physical therapy and bedrest. Since the time he's been gone, the org has been restructured. Because the team can't wait for him and doesn't want any legal blowback, you learn that he's been promoted to the job you couldn't even get an interview for. The guy that hasn't worked in over half a year sailed to victory without doing jack squat. This is America, baby.",
+      upright: "a cornucopia of misfortunes that lead to sudden, undeserved success.",
+      reversed: "someone else's job just got added to your inbox. Indefinitely."
+    },
+    {
+      num: "XIII", title: "The Layoff", emoji: "👻",
+      blurb: "Nothing short of murdering a co-worker would lead to an explicit termination. Your company would never fire an employee head-on. Instead, its move is to \"eliminate the role.\" This is the corporate version of \"it's not you, it's me.\" They don't have to get their hands dirty, and you didn't do anything wrong. Months before it happens, you notice every team in your silo was reorganized except yours. You catch a whiff of the layoff coming like the faint smell of an electrical fire before it ignites: your calendar invites dry up, you're asked to document everything you're currently working on, and it's vaguely suggested that you \"consider a new role in the company,\" despite the fact that there aren't any new roles (\"role eliminations\" are happening everywhere). You get a few half-hearted \"best wishes\" notes from a couple of co-workers, but for the most part they avoid you like dog shit left steaming on a sidewalk: they don't want your layoff stink rubbing off on them. You're completely alone. A ghost.",
+      upright: "new beginnings, transformation, unemployment benefits, and daytime TV.",
+      reversed: "endings with delayed transitions. Everything in slow-motion. Too much alcohol."
+    },
+    {
+      num: "XIV", title: "Work-Life Balance", emoji: "⚖️",
+      blurb: "\"Work-life\" balance is the corporate version of those \"Live, Laugh, Love\" posters. Your company is always talking about the ever-elusive work-life balance: how important it is, how they really admire millionaire celebrities that claim to have it (was anyone really concerned that Matthew McConaughey once felt that he didn't have it, or relieved when he later achieved it?). No one knows what work-life balance is or how you get it. Your company's leaders have leaned into the ambiguity, stating matter-of-factly that \"it's a little different for everyone!\" If that's true, you reason, there's no way to hold yourself or anyone else accountable to realizing it.",
+      upright: "you do your job, go home, have a cocktail, watch Netflix, and go to bed, knowing you'll do it all over again tomorrow.",
+      reversed: "the same as Upright, but with significantly more existential dread."
+    },
+    {
+      num: "XV", title: "Copilot", emoji: "📎",
+      blurb: "Your company is thrilled to announce they're finally getting on the AI bandwagon. Yes, that's right. AI is here to help you with your job! There are some groans and eye rolls. A few folks on your team murmur that AI will soon enslave the entire human race. But not you. You're genuinely excited. You dream of writing code and building agents with Claude, or creating stunning graphics with ChatGPT. But no, your company's security policies have pointed to a clear winner. Yes, you guessed it. Microsoft, the company that brought you Clippy, the sniveling, groveling, intrusive paperclip in Office '97, has done it again with Copilot: the only AI tool that absolutely nobody likes. Its best feature seems to be the ability to mask your contempt for your coworkers by rewriting your messages like \"per my last email\" to \"just a friendly reminder.\" Pathetic.",
+      upright: "a new waste of time, a distraction. Clunky solutions in search of a problem.",
+      reversed: "like a consistent yet ambiguous \"meal smell\" in the break room, you get used to Copilot. You can't even remember the last time you wrote an email without it. It might even be starting to make you . . . . you know. What's that word? Oh. Dumber."
+    },
+    {
+      num: "XVI", title: "The Re-Org", emoji: "🌪️",
+      blurb: "A slap in the face. Severe and unexpected, your company initiates a Re-Org seemingly just because it can, throwing spaghetti at the wall to see what sticks. Senior management has been working on this for months, offering canned enthusiasm for the chaos. Reporting lines you thought were immovable mountains become sandcastles at high tide overnight. Whole teams dissolve mid-sentence. It's Splitsville, USA for the Work Spouses. Oh, sure, they'll get together for lunch now and again, but they both know their work marriages are over. Whether anyone can actually assess if the company is better off after its restructuring is moot. The Re-Org's true power lies in clouding outcomes with the frenetic energy known as the illusion of progress.",
+      upright: "sudden upheaval, inevitable collapse, revelations extracted by demolition.",
+      reversed: "the same, except in slow motion and dragged on for the better part of a year."
+    },
+    {
+      num: "XVII", title: "Company Benefits", emoji: "🎁",
+      blurb: "A mixed bag after a mixed year. Modestly decent health and dental plans stand next to 5% off flights to Orlando. This year's all-team included free copies of Brené Brown's new book; you feel empathy for her as you heave it into the trash. Maybe next year they'll give you a raise instead of the same content she's been peddling for over a decade. There's a slew of gym discounts, but none of them are near your apartment. The company match is nothing remarkable, but what are you going to do --- find another job? In *this* economy?",
+      upright: "your health plan covers therapy. Thank god. The one benefit that'll be put to work.",
+      reversed: "you used the company link to buy an Apple computer at a 3% discount, and later realized it was a worse deal than going to Best Buy."
+    },
+    {
+      num: "XVIII", title: "Q4", emoji: "🎲",
+      blurb: "The focal point around which the whole year revolves. Win the season and everyone gets a nice annual bonus. Biff it and your whole team might get downsized. Much of this is beyond your control, so in the end it's mostly a crapshoot, though management pretends otherwise. For three months the answer to every question is \"we'll have more clarity next quarter.\" The company pulled its controversial \"see-through yoga pants\" collection, costing $67 million in lost revenue, and backed out of a store expansion into Canada faster than an avocado goes from ripe to spoiled. But those stupid $11 TikTok dot cakes are doing well, I guess. Nobody saw that coming except a handful of tweenage girls.",
+      upright: "endless all-teams, insanity by PowerPoint, a modest bonus that amounts to a soft kiss after Uncle Sam takes his 40% cut; a 2% raise.",
+      reversed: "unwavering effort, all for naught. Try again next year, when the fog rolls back in and the number resets to zero."
+    },
+    {
+      num: "XIX", title: "The Offsite", emoji: "🍹",
+      blurb: "Your boss has been stingy with the budget all year. People have started calling her \"Ebenezer\" behind her back. Hell, she wouldn't even spring for Martha's retirement party, and Martha was a sweet old lady. Little did anyone know \"Ebenezer\" had secretly been hoarding all the cash for an epic summer Offsite. The first hour is a half-assed Post-It \"start/stop/continue\" exercise. Once the empty gesture of work has been adequately performed, it's time to board her husband's second cousin's party pontoon, dubbed \"Ship-Faced.\" Gayle brought Jell-O shots. Tom from Pricing has a case of Pacificos. Sherry from Ops has a bottle of tequila. Amanda from Compliance is blasting all the hits from 1983--'87. Everyone keeps repeating that what happens on Ship-Faced stays on Ship-Faced. Well after the sunburns fade, the Offsite will be remembered for years to come, even if its legends are fogged by the high-proof liquor and memory's murk in the embers of passing time.",
+      upright: "joy, alignment, a boost of morale. The belief that, if only for a moment, you're right where you should be.",
+      reversed: "mandatory fun. Everyone is having the time of their lives and you can't figure out how to join them, sober and counting the minutes until you're docked. Party pooper."
+    },
+    {
+      num: "XX", title: "The Promotion", emoji: "🪜",
+      blurb: "You've been busting your hump and carrying your boss and his workload around like an even less funny version of *Weekend at Bernie's*. Your most important relationship is with your phone, responding to work emails well past the witching hour, only to start all over again at 6:00 a.m. But it was all worth it: you've proven you're ready for that big promotion, and it's yours! You earned this. And you want it. It's finally yours. You want it. Right?",
+      upright: "recognition, new titles, negotiations in your favor, the call to new adventures. Some scholars believe it also indicates longer hours, reduced happiness, and increased nostalgia for the days you flipped burgers for minimum wage.",
+      reversed: "you realize that with the increase in hours you're putting in, the promotion actually reduced your hourly rate. Turns out more work was the whole deal. Congratufuckinglations."
+    },
+    {
+      num: "XXI", title: "The Two Weeks' Notice", emoji: "👋",
+      blurb: "It's been on your mind and gaining steam for at least four months: this job is unbearable. The sleepless nights, the pointless meetings, and a boss about as trustworthy as a pit of rattlesnakes. You fantasize about all the ways you'd tell them off and exactly where they can stick their PowerPoint edits. Of course, when the time comes, you'll say none of these things. No reason to burn bridges. You know, just in case it doesn't work out. For now, your boss doesn't deserve another moment's thought. You've got bigger fish to fry. It's time to blow this pop stand. Sayonara! So what if you don't have another job lined up? The job market can't be as bad as they say. You're a seasoned professional with fifteen years of experience and a bounty of contacts on LinkedIn. Six months of savings ought to cover you, right? AI can't take *all* the jobs. It's time to realize your full potential. Good luck, soldier.",
+      upright: "a decent night's sleep; inner peace. The thrill of the unknown. Mild doubts that creep up as the days tick by without a new job offer. Why did you do something so rash?",
+      reversed: "immediate regrets. You wonder if George Costanza was onto something when he returned to work after quitting and pretended the whole thing was a joke."
+    },
+  ];
+
+  // Greeting lines: Steve's opening question (before name is known).
+  const GREETINGS = [
+    "Ah. I've been expecting you. I'm Steve, your Corporate Oracle. I'm also a consultant. But I don't believe we've met. What's your name?",
+    "Welcome, welcome, welcome! I'm Steve, a consultant and Corporate Oracle. The cards sense presence. They do not, however, sense a name. What's yours?",
+    "Come in, come in. I'm Steve. I'm a Corporate Oracle and consultant. I read fortunes for professionals like yourself. I'm also on the company softball team. Before the cosmos speaks: who are you?",
+    "Ah, a seeker. I sensed you'd be stopping by today. I'm Steve, your Corporate Oracle. I'm a strategist and a proud member of the Business Advisory Council. The spirits require a name.",
+    "Why hello there. You've reached Steve, Corporate Oracle. Sadly, I'm only paid for my role in Operations. The veil is thin today and my calendar is wide open. What should I call you?",
+    "Steve here. Corporate Oracle. I'll be reading your professional destiny this afternoon. I sense heaviness within you. Let's hope the cards can straighten that out. What's your name?",
+    "Don't be shy! Please, sit. I'm Steve, your friendly office Corporate Oracle. I've divined the fates of many mid-level professionals. The energy here is strong. The onboarding is minimal. Your name?",
+    "Ah. The universe told me someone would come. Frankly, I was expecting someone taller. I'm Steve, Corporate Oracle. Help me close the loop: what's your name?",
+    "I'm sensing you're not here for the latest PowerPoint. You're here for a reading, aren't you? I'm Steve, your Corporate Oracle. The cards are ready when you are. First, a name?",
+    "I'm Steve, Corporate Oracle. I see all. I know all. Except your name. That's a bit hazy, much like our Q4 projections. Care to share it?"
+  ];
+
+  // Follow-up lines: Steve responds using the user's name. "[NAME]" gets replaced.
+  const NAME_RESPONSES = [
+    "Ah, [NAME]. Of course. Concentrate deeply on what you want to know about your career. All will be revealed.",
+    "[NAME]. Yes, yes. The cards have been whispering a [NAME] would stop by. Please focus on your career. The more you concentrate, the more accurate the reading.",
+    "Very well, [NAME]. Clear your mind of everything but your professional future. And your unread emails. Mostly your future.",
+    "[NAME]. A strong name for a mid-level individual contributor. Concentrate on what you wish to know. The cosmos is buffering.",
+    "Well [NAME], please pay attention. Picture your career. Picture it hard. The spirits reward focus and punish multitaskers.",
+    "[NAME]. The spirits know you well. They've managed to pull your ill-formatted resume from Workday. Now breathe. Think only of your career.",
+    "Welcome, [NAME]. I'm delighted to meet you. Let us begin. Close your eyes and envision your professional path. We should have just enough time to finish before the 2:00 p.m. Zoom call.",
+    "Excellent, [NAME]. Per our agreement, the cosmos will now show you three cards representing your recent Past, your Present, and finally your Future. Concentrate.",
+    "[NAME]. I like that. Very 'high performer.' Focus your intention on your career and we'll see what the spirits have escalated.",
+    "Ah, of course, [NAME]! Yes, the astral plane murmured something about you stopping by. Please focus on your career trajectory. All will be revealed."
+  ];
+
+  // ============================================================
+  //  STATE
+  // ============================================================
+  let userName = "";
+  let drawnCards = [];    // 3 objects: { card, orientation, revealed }
+  let isAnimating = false; // blocks input during a card's reveal sequence
+
+  // ============================================================
+  //  SCREEN 1: GREETING LOGIC
+  // ============================================================
+  const greetingSpeech = document.getElementById('greeting-speech');
+  const nameInput = document.getElementById('name-input');
+  const nextBtn = document.getElementById('next-btn');
+  const shuffleBtn = document.getElementById('shuffle-btn');
+  const screenGreeting = document.getElementById('screen-greeting');
+  const screenFortune = document.getElementById('screen-fortune');
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function showGreeting() {
+    greetingSpeech.textContent = pickRandom(GREETINGS);
+    notifyHeightChange();
+  }
+
+  nextBtn.addEventListener('click', () => {
+    userName = nameInput.value.trim() || "Seeker";
+
+    // Show the name-aware follow-up line and let the user read it at their
+    // own pace — advancing is gated on their "Shuffle the Cards" click,
+    // not a timer.
+    const followUp = pickRandom(NAME_RESPONSES).replace(/\[NAME\]/g, userName);
+    greetingSpeech.textContent = followUp;
+    nextBtn.hidden = true;
+    shuffleBtn.hidden = false;
+    notifyHeightChange();
+  });
+
+  shuffleBtn.addEventListener('click', () => {
+    goToFortuneScreen();
+  });
+
+  // ============================================================
+  //  SCREEN 2: FORTUNE LOGIC
+  // ============================================================
+  function goToFortuneScreen() {
+    screenGreeting.classList.remove('active');
+    screenFortune.classList.add('active');
+    document.getElementById('fortune-of-name').textContent = userName + "'s Fortune";
+    drawNewSpread();
+    // Reset in case the user ever returns to screen 1.
+    nextBtn.hidden = false;
+    shuffleBtn.hidden = true;
+    notifyHeightChange();
+  }
+
+  // Fisher-Yates shuffle to pick 3 distinct cards without repeats.
+  function drawNewSpread() {
+    const indices = CARDS.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    const chosenIndices = indices.slice(0, 3);
+
+    drawnCards = chosenIndices.map(idx => ({
+      card: CARDS[idx],
+      orientation: Math.random() < 0.5 ? 'Upright' : 'Reversed',
+      revealed: false
+    }));
+
+    renderAllCards();
+  }
+
+  function renderAllCards() {
+    for (let i = 0; i < 3; i++) {
+      renderCard(i);
+    }
+    notifyHeightChange();
+  }
+
+  function renderCard(index) {
+    const el = document.getElementById('card-' + index);
+    const entry = drawnCards[index];
+
+    // Preserve transient animation classes across re-renders that happen
+    // mid-flip (renderAllCards runs at the flip's midpoint to swap faces).
+    const keepClasses = ['is-animating', 'is-divining', 'is-flipping'].filter(c => el.classList.contains(c));
+
+    if (!entry.revealed) {
+      el.className = 'card card-back';
+      el.innerHTML = '⚡';
+      // Cards can only be revealed in order: index 0, then 1, then 2.
+      const eligible = index === 0 || drawnCards[index - 1].revealed;
+      el.classList.toggle('disabled', !eligible);
+      el.classList.toggle('eligible', eligible);
+    } else {
+      // Revealed: show front face. Both readings are shown (some reversed
+      // readings reference the upright text directly), but the drawn
+      // orientation is the user's actual fortune and stays visually dominant.
+      const c = entry.card;
+      const uprightClass = entry.orientation === 'Upright' ? 'drawn' : 'not-drawn';
+      const reversedClass = entry.orientation === 'Reversed' ? 'drawn' : 'not-drawn';
+
+      el.className = 'card card-front';
+      el.innerHTML =
+        '<span class="emoji">' + c.emoji + '</span>' +
+        '<div class="card-title">' + c.num + '. ' + c.title + '</div>' +
+        '<div class="orientation">' + entry.orientation + '</div>' +
+        '<div class="blurb">' + c.blurb + '</div>' +
+        '<div class="reading ' + uprightClass + '"><span class="reading-label">Upright:</span> ' + c.upright + '</div>' +
+        '<div class="reading ' + reversedClass + '"><span class="reading-label">Reversed:</span> ' + c.reversed + '</div>';
+    }
+
+    keepClasses.forEach(cl => el.classList.add(cl));
+  }
+
+  // Event delegation for card taps.
+  document.getElementById('screen-fortune').addEventListener('click', (e) => {
+    if (isAnimating) return;
+
+    const cardEl = e.target.closest('.card');
+    if (!cardEl) return;
+
+    const index = parseInt(cardEl.dataset.index, 10);
+    const entry = drawnCards[index];
+    if (entry.revealed) return; // already revealed, nothing to do
+
+    // Enforce left-to-right / top-to-bottom reveal order.
+    const eligible = index === 0 || drawnCards[index - 1].revealed;
+    if (!eligible) return;
+
+    revealCard(index);
+  });
+
+  // Reveal sequence: a brief "divining" glow pulse (the bolt gathering
+  // power), then a 3D flip. The front face is swapped in at the flip's
+  // midpoint, when the card is edge-on and effectively invisible.
+  function revealCard(index) {
+    isAnimating = true;
+    const el = document.getElementById('card-' + index);
+    const DIVINE_MS = 500;
+    const FLIP_MS = 500;
+
+    el.classList.add('is-animating', 'is-divining');
+    notifyHeightChange();
+
+    setTimeout(() => {
+      el.classList.remove('is-divining');
+      el.classList.add('is-flipping');
+    }, DIVINE_MS);
+
+    setTimeout(() => {
+      drawnCards[index].revealed = true;
+      renderAllCards();
+    }, DIVINE_MS + FLIP_MS / 2);
+
+    setTimeout(() => {
+      el.classList.remove('is-flipping', 'is-animating');
+      isAnimating = false;
+      notifyHeightChange();
+    }, DIVINE_MS + FLIP_MS);
+  }
+
+  document.getElementById('reshuffle-btn').addEventListener('click', () => {
+    if (isAnimating) return;
+    drawNewSpread();
+  });
+
+  // Builds the shareable reading text from whatever's currently drawn
+  // (all three cards are drawn at load time, even before they're flipped).
+  function buildShareText() {
+    const positions = ['PAST', 'PRESENT', 'FUTURE'];
+    const lines = drawnCards.map((entry, i) =>
+      positions[i] + ': ' + entry.card.emoji + ' ' + entry.card.title + ' (' + entry.orientation + ')'
+    );
+    return "🔮 I consulted the Corporate Oracle. My reading:\n" +
+      lines.join('\n') +
+      "\n\nWhat's next for your career? Consult the Oracle at straycurrents.com";
+  }
+
+  const shareConfirmEl = document.getElementById('share-confirm');
+  let shareConfirmTimeout = null;
+
+  function showShareMessage(message) {
+    shareConfirmEl.textContent = message;
+    shareConfirmEl.classList.add('visible');
+    notifyHeightChange();
+
+    clearTimeout(shareConfirmTimeout);
+    shareConfirmTimeout = setTimeout(() => {
+      shareConfirmEl.classList.remove('visible');
+      notifyHeightChange();
+    }, 3500);
+  }
+
+  document.getElementById('share-btn').addEventListener('click', () => {
+    const shareText = buildShareText();
+    const linkedInUrl = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(SHARE_URL);
+
+    // Copy first, while the document still has focus — some browsers
+    // refuse clipboard writes once focus has moved to a newly opened tab.
+    let clipboardPromise;
+    try {
+      clipboardPromise = navigator.clipboard.writeText(shareText);
+    } catch (err) {
+      clipboardPromise = Promise.reject(err);
+    }
+
+    // Open synchronously, in the same click handler, so popup blockers
+    // treat this as a direct result of the user's gesture. A new tab (not
+    // target="_top") keeps the game running behind LinkedIn's composer.
+    window.open(linkedInUrl, '_blank', 'noopener');
+
+    clipboardPromise.then(() => {
+      showShareMessage('Copied! Paste it into your post.');
+    }).catch(() => {
+      showShareMessage("Couldn't auto-copy — copy your reading manually to paste it in.");
+    });
+  });
+
+  document.getElementById('subscribe-btn').addEventListener('click', () => {
+    // Open the Ghost subscribe portal in a new tab (not target="_top") so
+    // it doesn't load straycurrents.com inside this small game iframe.
+    window.open('https://www.straycurrents.com/#/portal/signup', '_blank', 'noopener');
+  });
+
+  // ============================================================
+  //  IFRAME HEIGHT MESSAGING
+  //  Whenever the page content changes size, tell the parent frame
+  //  so it can resize the iframe to fit (no internal scrollbars).
+  // ============================================================
+  function notifyHeightChange() {
+    // Run after the DOM has actually updated/painted.
+    requestAnimationFrame(() => {
+      const height = document.documentElement.scrollHeight;
+      window.parent.postMessage({ oracleHeight: height }, '*');
+    });
+  }
+
+  // ============================================================
+  //  INIT
+  // ============================================================
+  showGreeting();
+  window.addEventListener('load', notifyHeightChange);
+  window.addEventListener('resize', notifyHeightChange);
+</script>
+</body>
+</html>
