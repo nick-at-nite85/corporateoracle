@@ -24,9 +24,9 @@ If you host this repo on GitHub Pages, you can embed it instead with:
 ## Customising
 
 - **Colours/fonts:** edit the `--ipip-*` variables at the top of the `<style>` block.
-- **Copy:** the trait descriptions live in the `TRAITS` array in the script.
+- **Copy:** the trait descriptions live in the `TRAITS` array and the marketing styles in the `MARKETING` array in the script.
 - **Capturing results:** when someone finishes, the widget fires an `ipip:complete` DOM event
-  with `{ trait, score, raw, band }` for each trait. You can listen for it to send results to
+  with `{ traits: [{ trait, score, raw, band }], marketing: [{ style, strength }] }` (marketing ranked strongest first). You can listen for it to send results to
   analytics or a form, e.g.
   `document.addEventListener('ipip:complete', e => console.log(e.detail))`.
 

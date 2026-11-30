@@ -36,7 +36,7 @@
   #ipip-app .ipip-screen { display: none; }
   #ipip-app .ipip-screen.is-active { display: block; }
 
-  #ipip-app h2, #ipip-app h3, #ipip-app p { margin: 0; padding: 0; font-family: inherit; color: inherit; }
+  #ipip-app h2, #ipip-app h3, #ipip-app h4, #ipip-app p { margin: 0; padding: 0; font-family: inherit; color: inherit; }
   #ipip-app .ipip-kicker {
     font-family: var(--ipip-display); font-size: 12px; letter-spacing: 3px;
     text-transform: uppercase; color: var(--ipip-muted); text-align: center;
@@ -124,6 +124,27 @@
   #ipip-app .ipip-bar > span { display: block; height: 100%; background: var(--ipip-accent); box-shadow: 0 0 10px var(--ipip-accent-soft); }
   #ipip-app .ipip-trait p { font-size: 15px; }
   #ipip-app .ipip-poles { display: flex; justify-content: space-between; font-size: 12px; color: var(--ipip-muted); margin-top: -4px; margin-bottom: 8px; }
+  #ipip-app .ipip-section-title {
+    font-family: var(--ipip-display); font-weight: normal; font-size: 20px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--ipip-accent); margin: 28px 0 4px; text-align: center;
+  }
+  #ipip-app .ipip-section-sub { text-align: center; color: var(--ipip-muted); font-size: 14px; }
+  #ipip-app .ipip-mkt { padding: 16px 0; border-top: 1px solid var(--ipip-border); }
+  #ipip-app .ipip-mkt:first-child { border-top: 0; padding-top: 0; }
+  #ipip-app .ipip-mkt-rank {
+    font-family: var(--ipip-display); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--ipip-muted);
+  }
+  #ipip-app .ipip-mkt-rank.is-top { color: var(--ipip-accent); }
+  #ipip-app .ipip-mkt-name { font-family: var(--ipip-display); font-size: 20px; letter-spacing: 1px; text-transform: uppercase; margin: 2px 0 6px; }
+  #ipip-app .ipip-mkt-why { font-size: 13px; color: var(--ipip-muted); margin-bottom: 8px; }
+  #ipip-app .ipip-mkt p { font-size: 15px; }
+  #ipip-app .ipip-mkt-ad {
+    margin: 10px 0; padding: 10px 14px; border-left: 3px solid var(--ipip-accent);
+    background: rgba(245, 197, 24, 0.06); font-style: italic;
+  }
+  #ipip-app .ipip-mkt-watch { font-size: 14px; color: var(--ipip-muted); }
+  #ipip-app .ipip-mkt-watch strong { color: var(--ipip-text); }
+  #ipip-app .ipip-mkt-rest { font-size: 14px; color: var(--ipip-muted); padding-top: 14px; border-top: 1px solid var(--ipip-border); }
   #ipip-app .ipip-toast { font-size: 13px; color: var(--ipip-accent); text-align: center; min-height: 20px; margin-top: 8px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -168,7 +189,10 @@
     <p class="ipip-kicker">Your reading</p>
     <h2 class="ipip-title">The Oracle Has Spoken</h2>
     <div class="ipip-panel" data-results></div>
-    <p class="ipip-muted">Scores show where you fall between the lowest and highest possible score on each scale (0–100). They are not percentiles against other people. This is a self-reflection tool, not a clinical or hiring assessment.</p>
+    <h3 class="ipip-section-title">Marketing That Moves You</h3>
+    <p class="ipip-section-sub">The persuasion styles your personality is most likely to respond to, strongest first.</p>
+    <div class="ipip-panel" data-marketing></div>
+    <p class="ipip-muted">Scores show where you fall between the lowest and highest possible score on each scale (0–100). They are not percentiles against other people. This is a self-reflection tool, not a clinical or hiring assessment. Marketing matches are tendencies drawn from research on personality-tailored advertising (Hirsh, Kang &amp; Bodenhausen, 2012; Matz et al., 2017), not predictions about any single purchase.</p>
     <div class="ipip-row" style="margin-top:16px">
       <button type="button" class="ipip-link" data-action="restart">Retake</button>
       <button type="button" data-action="copy">Copy my results</button>
@@ -263,6 +287,69 @@
       mid: 'You are open to new ideas when they are useful, while staying grounded in the practical.',
       high: 'You are curious, imaginative and drawn to ideas. You enjoy abstraction, reflection and finding new angles.' }
   ];
+
+  // Marketing styles for each pole of each trait.
+  var MARKETING = {
+    E: {
+      high: { name: 'Social Buzz', why: 'Driven by your high Extraversion',
+        what: 'Ads that promise excitement, attention and shared experiences pull hardest on you: events, launches, anything you can show off or enjoy with others.',
+        ad: 'Be the one everyone’s talking about.',
+        watch: 'FOMO, “everyone’s doing it” social proof and limited-time hype.' },
+      low: { name: 'Quiet Quality', why: 'Driven by your reserved side (lower Extraversion)',
+        what: 'Low-pressure, understated messages work better on you than hype: private enjoyment, calm spaces and substance over spectacle.',
+        ad: 'Your space. Your pace.',
+        watch: '“Exclusive” or “members-only” framing that sells calm and escape at a premium.' }
+    },
+    A: {
+      high: { name: 'Community & Care', why: 'Driven by your high Agreeableness',
+        what: 'You respond to messages about belonging, family, helping others and giving back. Brands that seem warm and ethical earn your trust quickly.',
+        ad: 'Made for the people you love.',
+        watch: 'Guilt-based appeals and “cause-washing”, where the good deed is mostly marketing.' },
+      low: { name: 'Competitive Edge', why: 'Driven by your challenging side (lower Agreeableness)',
+        what: 'You’re moved by self-interest, status and winning: messages about getting ahead, beating the competition or getting the better deal.',
+        ad: 'Get ahead. Stay ahead.',
+        watch: 'Status anxiety and “your rivals already use this” pressure.' }
+    },
+    C: {
+      high: { name: 'Proof & Efficiency', why: 'Driven by your high Conscientiousness',
+        what: 'You trust specs, reviews, guarantees and clear returns. Messages about saving time, staying organized and hitting your goals land well.',
+        ad: 'Get more done in less time. Guaranteed.',
+        watch: 'Precise-sounding statistics and productivity promises that are hard to verify.' },
+      low: { name: 'Spontaneity & Ease', why: 'Driven by your flexible side (lower Conscientiousness)',
+        what: 'Convenience, instant gratification and fun appeal to you: one-click buying, “treat yourself” and anything that removes effort.',
+        ad: 'Why wait? Treat yourself today.',
+        watch: 'Impulse prompts, buy-now-pay-later offers and frictionless checkout.' }
+    },
+    S: {
+      high: { name: 'Bold Optimism', why: 'Driven by your high Emotional Stability',
+        what: 'Fear rarely sells to you. You respond to upside, adventure and confident messages about what you could gain rather than what you could lose.',
+        ad: 'Life’s short. Go for it.',
+        watch: 'Underplaying real risks buried in the fine print.' },
+      low: { name: 'Safety & Reassurance', why: 'Driven by your reactive side (lower Emotional Stability)',
+        what: 'Messages about protection, security and peace of mind resonate strongly: warranties, insurance, risk-free trials and trusted guarantees.',
+        ad: 'Don’t leave it to chance. Stay protected.',
+        watch: 'Fear appeals and worst-case scenarios designed to make you act fast.' }
+    },
+    O: {
+      high: { name: 'Novelty & Creativity', why: 'Driven by your high Intellect / Imagination',
+        what: 'You’re drawn to the new, the artistic and the clever: innovative products, rich storytelling and ideas that make you think.',
+        ad: 'Imagine what’s possible.',
+        watch: 'Shiny-new-thing upgrades that add novelty but little value.' },
+      low: { name: 'Tried & True', why: 'Driven by your practical side (lower Intellect / Imagination)',
+        what: 'Familiar brands, tradition and plain value speak to you. Straightforward messages about what works beat abstract or artsy campaigns.',
+        ad: 'Trusted for over 50 years.',
+        watch: 'Habitual brand loyalty that keeps you paying more than you need to.' }
+    }
+  };
+
+  function marketingProfile(results) {
+    return results.map(function (r) {
+      var pole = r.pct >= 50 ? 'high' : 'low';
+      var strength = Math.round(Math.abs(r.pct - 50) * 2);
+      return { style: MARKETING[r.trait.key][pole], strength: strength, trait: r.trait.key };
+    }).sort(function (a, b) { return b.strength - a.strength; });
+  }
+  function pullLabel(n) { return n >= 60 ? 'Strong pull' : n >= 20 ? 'Moderate pull' : 'Slight pull'; }
 
   var STORE = 'ipip50-progress-v1';
   var state = { i: 0, answers: new Array(ITEMS.length).fill(null) };
@@ -376,13 +463,44 @@
       wrap.appendChild(d);
     });
     root._ipipResults = results;
+
+    var mkt = marketingProfile(results);
+    root._ipipMarketing = mkt;
+    var mwrap = $('[data-marketing]');
+    mwrap.innerHTML = '';
+    mkt.slice(0, 3).forEach(function (m, idx) {
+      var d = document.createElement('div');
+      d.className = 'ipip-mkt';
+      d.innerHTML =
+        '<div class="ipip-mkt-rank"></div><h4 class="ipip-mkt-name"></h4>' +
+        '<div class="ipip-mkt-why"></div><p></p><div class="ipip-mkt-ad"></div>' +
+        '<p class="ipip-mkt-watch"><strong>Watch out for:</strong> <span></span></p>';
+      var rank = d.querySelector('.ipip-mkt-rank');
+      rank.textContent = (idx === 0 ? '#1 Biggest influence' : '#' + (idx + 1)) + ' · ' + pullLabel(m.strength);
+      if (idx === 0) rank.classList.add('is-top');
+      d.querySelector('.ipip-mkt-name').textContent = m.style.name;
+      d.querySelector('.ipip-mkt-why').textContent = m.style.why;
+      d.querySelector('p').textContent = m.style.what;
+      d.querySelector('.ipip-mkt-ad').textContent = '\u201C' + m.style.ad + '\u201D';
+      d.querySelector('.ipip-mkt-watch span').textContent = m.style.watch;
+      mwrap.appendChild(d);
+    });
+    var rest = document.createElement('p');
+    rest.className = 'ipip-mkt-rest';
+    rest.textContent = 'Less influence on you: ' + mkt.slice(3).map(function (m) {
+      return m.style.name + ' (' + pullLabel(m.strength).toLowerCase() + ')';
+    }).join(', ') + '.';
+    mwrap.appendChild(rest);
     $('[data-progress]').style.width = '100%';
     show('results');
     root.scrollIntoView({ behavior: 'smooth', block: 'start' });
     try {
-      root.dispatchEvent(new CustomEvent('ipip:complete', { bubbles: true, detail: results.map(function (r) {
-        return { trait: r.trait.name, score: r.pct, raw: r.raw, band: r.band };
-      }) }));
+      root.dispatchEvent(new CustomEvent('ipip:complete', { bubbles: true, detail: {
+        traits: results.map(function (r) {
+          return { trait: r.trait.name, score: r.pct, raw: r.raw, band: r.band };
+        }),
+        marketing: mkt.map(function (m) { return { style: m.style.name, strength: m.strength }; })
+      } }));
     } catch (e) {}
   }
 
@@ -391,6 +509,8 @@
     (root._ipipResults || []).forEach(function (r) {
       lines.push('• ' + r.trait.name + ': ' + r.pct + '/100 (' + BAND_LABEL[r.band] + ')');
     });
+    var mk = root._ipipMarketing || [];
+    if (mk.length) lines.push('Marketing that moves me most: ' + mk.slice(0, 3).map(function (m) { return m.style.name; }).join(', '));
     lines.push(location.href.split('#')[0]);
     var text = lines.join('\n'), toast = $('[data-toast]');
     function done(ok) { toast.textContent = ok ? 'Copied to clipboard.' : 'Could not copy. Select and copy manually.'; setTimeout(function () { toast.textContent = ''; }, 2500); }
