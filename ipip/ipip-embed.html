@@ -3,10 +3,10 @@
   Items are public domain: https://ipip.ori.org/
   Paste this whole file into a Ghost "HTML" card. Everything is scoped under #ipip-app.
 -->
+<div id="ipip-app" class="ipip" aria-live="polite">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;600;700&display=swap">
-<div id="ipip-app" class="ipip" aria-live="polite">
 <style>
   #ipip-app {
     --ipip-bg: #000000;
@@ -20,11 +20,26 @@
     --ipip-display: 'Archivo', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
     --ipip-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-    all: initial;
+    /* Targeted resets instead of 'all: initial', so the Ghost theme can still place
+       this block in its content column. */
+    width: 100%;
+    float: none;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-transform: none;
+    text-indent: 0;
+    text-shadow: none;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    box-shadow: none;
     display: block;
     box-sizing: border-box;
     max-width: 720px;
-    margin: 0 auto;
+    margin-left: auto;
+    margin-right: auto;
     padding: 36px 16px 28px;
     background: var(--ipip-bg);
     color: var(--ipip-text);
@@ -42,7 +57,10 @@
   #ipip-app .ipip-screen { display: none; }
   #ipip-app .ipip-screen.is-active { display: block; }
 
-  #ipip-app h2, #ipip-app h3, #ipip-app h4, #ipip-app p { margin: 0; padding: 0; font-family: inherit; color: inherit; font-weight: inherit; }
+  #ipip-app h2, #ipip-app h3, #ipip-app h4, #ipip-app p, #ipip-app section, #ipip-app div {
+    margin: 0; padding: 0; font-family: inherit; color: inherit; font-weight: inherit;
+    font-size: inherit; line-height: inherit; letter-spacing: inherit; text-transform: inherit; max-width: none;
+  }
   #ipip-app strong { font-weight: 700; }
 
   /* Title-card header: pink chip, heavy white headline, slight tilt */
