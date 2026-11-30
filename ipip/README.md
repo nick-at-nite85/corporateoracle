@@ -2,7 +2,7 @@
 
 `ipip-embed.html` is a self-contained, 50-item Big-Five personality assessment
 (IPIP Big-Five Factor Markers, Goldberg 1992; public-domain items from https://ipip.ori.org/),
-styled to match The Corporate Oracle.
+styled to match the BUS ADM 742 title card (black, pink rules, heavy white type).
 
 ## Add it to a Ghost post or page
 
