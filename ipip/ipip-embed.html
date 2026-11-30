@@ -1,0 +1,451 @@
+<!--
+  IPIP Big-Five Assessment (50-item IPIP Big-Five Factor Markers, Goldberg 1992)
+  Items are public domain: https://ipip.ori.org/
+  Paste this whole file into a Ghost "HTML" card. Everything is scoped under #ipip-app.
+-->
+<div id="ipip-app" class="ipip" aria-live="polite">
+<style>
+  #ipip-app {
+    --ipip-bg: #0d0d0d;
+    --ipip-card: #161616;
+    --ipip-border: #2a2a2a;
+    --ipip-accent: #f5c518;
+    --ipip-accent-soft: rgba(245, 197, 24, 0.35);
+    --ipip-text: #ffffff;
+    --ipip-muted: #8a8a8a;
+    --ipip-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Arial Narrow', sans-serif;
+    --ipip-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    all: initial;
+    display: block;
+    box-sizing: border-box;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    background: var(--ipip-bg);
+    color: var(--ipip-text);
+    font-family: var(--ipip-body);
+    font-size: 16px;
+    line-height: 1.5;
+    border-radius: 12px;
+    text-align: left;
+  }
+  #ipip-app *, #ipip-app *::before, #ipip-app *::after { box-sizing: border-box; }
+  @media (min-width: 601px) { #ipip-app { padding: 32px 28px; } }
+
+  #ipip-app .ipip-screen { display: none; }
+  #ipip-app .ipip-screen.is-active { display: block; }
+
+  #ipip-app h2, #ipip-app h3, #ipip-app p { margin: 0; padding: 0; font-family: inherit; color: inherit; }
+  #ipip-app .ipip-kicker {
+    font-family: var(--ipip-display); font-size: 12px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--ipip-muted); text-align: center;
+  }
+  #ipip-app .ipip-title {
+    font-family: var(--ipip-display); font-weight: normal; font-size: 26px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--ipip-accent); text-align: center; line-height: 1.25;
+    margin: 6px 0 16px;
+    text-shadow: 0 0 8px rgba(245, 197, 24, 0.4), 0 0 18px rgba(245, 197, 24, 0.2);
+  }
+  #ipip-app .ipip-panel {
+    background: var(--ipip-card); border: 1px solid var(--ipip-border); border-radius: 10px;
+    padding: 18px; margin: 16px 0;
+    box-shadow: 0 0 0 1px rgba(245, 197, 24, 0.12) inset, 0 0 18px rgba(245, 197, 24, 0.08);
+  }
+  #ipip-app .ipip-panel p + p { margin-top: 10px; }
+  #ipip-app .ipip-muted { color: var(--ipip-muted); font-size: 14px; }
+  #ipip-app a { color: var(--ipip-accent); }
+
+  #ipip-app button {
+    all: unset; display: inline-block; box-sizing: border-box; cursor: pointer;
+    font-family: var(--ipip-display); letter-spacing: 1px; text-transform: uppercase; font-size: 15px;
+    padding: 12px 20px; border: 1px solid var(--ipip-accent); border-radius: 6px;
+    color: var(--ipip-accent); background: transparent; text-align: center;
+    transition: box-shadow .2s, background .2s;
+  }
+  #ipip-app button:hover:not(:disabled),
+  #ipip-app button:focus-visible {
+    box-shadow: 0 0 10px rgba(245, 197, 24, 0.5), 0 0 22px rgba(245, 197, 24, 0.25);
+    background: rgba(245, 197, 24, 0.08);
+  }
+  #ipip-app button:disabled { opacity: .35; cursor: not-allowed; }
+  #ipip-app button.ipip-link {
+    border-color: transparent; color: var(--ipip-muted); padding: 8px 4px; font-size: 13px;
+  }
+  #ipip-app .ipip-row { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  #ipip-app .ipip-row.end { justify-content: flex-end; }
+  #ipip-app .ipip-center { display: flex; justify-content: center; margin-top: 8px; }
+
+  /* Progress */
+  #ipip-app .ipip-progress { height: 6px; background: var(--ipip-border); border-radius: 3px; overflow: hidden; }
+  #ipip-app .ipip-progress > span {
+    display: block; height: 100%; width: 0; background: var(--ipip-accent);
+    box-shadow: 0 0 10px var(--ipip-accent); transition: width .25s ease;
+  }
+  #ipip-app .ipip-count { font-size: 13px; color: var(--ipip-muted); margin: 8px 0 0; text-align: right; }
+
+  /* Question */
+  #ipip-app .ipip-stem { font-size: 13px; color: var(--ipip-muted); text-transform: uppercase; letter-spacing: 2px; text-align: center; }
+  #ipip-app .ipip-item {
+    font-size: 22px; text-align: center; margin: 10px 0 4px; min-height: 66px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #ipip-app .ipip-options { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  #ipip-app .ipip-options button {
+    font-family: var(--ipip-body); text-transform: none; letter-spacing: 0; font-size: 16px;
+    border-color: var(--ipip-border); color: var(--ipip-text); background: var(--ipip-bg);
+    display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px;
+  }
+  #ipip-app .ipip-options button .ipip-key {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ipip-border);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--ipip-muted);
+  }
+  #ipip-app .ipip-options button[aria-checked="true"] {
+    border-color: var(--ipip-accent); background: rgba(245, 197, 24, 0.1);
+    box-shadow: 0 0 0 1px var(--ipip-accent) inset;
+  }
+  #ipip-app .ipip-options button[aria-checked="true"] .ipip-key {
+    background: var(--ipip-accent); color: #0d0d0d; border-color: var(--ipip-accent);
+  }
+  @media (min-width: 601px) {
+    #ipip-app .ipip-options { flex-direction: row; }
+    #ipip-app .ipip-options button {
+      flex: 1 1 0; flex-direction: column; text-align: center; gap: 8px; font-size: 13px; padding: 14px 6px;
+    }
+  }
+
+  /* Results */
+  #ipip-app .ipip-trait { margin: 0 0 22px; }
+  #ipip-app .ipip-trait:last-child { margin-bottom: 0; }
+  #ipip-app .ipip-trait-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+  #ipip-app .ipip-trait-name { font-family: var(--ipip-display); font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+  #ipip-app .ipip-trait-score { font-size: 14px; color: var(--ipip-accent); white-space: nowrap; }
+  #ipip-app .ipip-bar { height: 10px; background: var(--ipip-border); border-radius: 5px; margin: 8px 0 10px; overflow: hidden; }
+  #ipip-app .ipip-bar > span { display: block; height: 100%; background: var(--ipip-accent); box-shadow: 0 0 10px var(--ipip-accent-soft); }
+  #ipip-app .ipip-trait p { font-size: 15px; }
+  #ipip-app .ipip-poles { display: flex; justify-content: space-between; font-size: 12px; color: var(--ipip-muted); margin-top: -4px; margin-bottom: 8px; }
+  #ipip-app .ipip-toast { font-size: 13px; color: var(--ipip-accent); text-align: center; min-height: 20px; margin-top: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #ipip-app * { transition: none !important; }
+  }
+</style>
+
+  <!-- Intro -->
+  <section class="ipip-screen is-active" data-screen="intro">
+    <p class="ipip-kicker">The Corporate Oracle presents</p>
+    <h2 class="ipip-title">The Big Five Personality Reading</h2>
+    <div class="ipip-panel">
+      <p>Fifty short statements. For each, say how accurately it describes you <strong>as you generally are now</strong>, not as you wish to be.</p>
+      <p>Takes about 5–8 minutes. Your answers stay in your browser and are not sent anywhere.</p>
+      <p class="ipip-muted">Tip: on a keyboard, press 1–5 to answer and Backspace to go back.</p>
+    </div>
+    <div class="ipip-center">
+      <button type="button" data-action="start">Begin</button>
+    </div>
+    <div class="ipip-center" data-resume hidden>
+      <button type="button" class="ipip-link" data-action="restart">Start over instead</button>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section class="ipip-screen" data-screen="quiz">
+    <div class="ipip-progress" aria-hidden="true"><span data-progress></span></div>
+    <p class="ipip-count" data-count></p>
+    <div class="ipip-panel">
+      <p class="ipip-stem">I…</p>
+      <p class="ipip-item" data-item></p>
+      <div class="ipip-options" role="radiogroup" aria-label="How accurately does this describe you?" data-options></div>
+    </div>
+    <div class="ipip-row">
+      <button type="button" class="ipip-link" data-action="back">← Back</button>
+      <button type="button" data-action="next" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="ipip-screen" data-screen="results">
+    <p class="ipip-kicker">Your reading</p>
+    <h2 class="ipip-title">The Oracle Has Spoken</h2>
+    <div class="ipip-panel" data-results></div>
+    <p class="ipip-muted">Scores show where you fall between the lowest and highest possible score on each scale (0–100). They are not percentiles against other people. This is a self-reflection tool, not a clinical or hiring assessment.</p>
+    <div class="ipip-row" style="margin-top:16px">
+      <button type="button" class="ipip-link" data-action="restart">Retake</button>
+      <button type="button" data-action="copy">Copy my results</button>
+    </div>
+    <p class="ipip-toast" data-toast></p>
+    <p class="ipip-muted" style="margin-top:8px">Items: International Personality Item Pool (<a href="https://ipip.ori.org/" target="_blank" rel="noopener">ipip.ori.org</a>), 50-item Big-Five Factor Markers (Goldberg, 1992). Public domain.</p>
+  </section>
+
+<script>
+(function () {
+  var root = document.getElementById('ipip-app');
+  if (!root || root.getAttribute('data-ready')) return;
+  root.setAttribute('data-ready', '1');
+
+  // [text, trait, keyed (+1 or -1)]
+  // E = Extraversion, A = Agreeableness, C = Conscientiousness,
+  // S = Emotional Stability, O = Intellect/Imagination
+  var ITEMS = [
+    ['Am the life of the party.', 'E', 1],
+    ['Feel little concern for others.', 'A', -1],
+    ['Am always prepared.', 'C', 1],
+    ['Get stressed out easily.', 'S', -1],
+    ['Have a rich vocabulary.', 'O', 1],
+    ["Don't talk a lot.", 'E', -1],
+    ['Am interested in people.', 'A', 1],
+    ['Leave my belongings around.', 'C', -1],
+    ['Am relaxed most of the time.', 'S', 1],
+    ['Have difficulty understanding abstract ideas.', 'O', -1],
+    ['Feel comfortable around people.', 'E', 1],
+    ['Insult people.', 'A', -1],
+    ['Pay attention to details.', 'C', 1],
+    ['Worry about things.', 'S', -1],
+    ['Have a vivid imagination.', 'O', 1],
+    ['Keep in the background.', 'E', -1],
+    ["Sympathize with others' feelings.", 'A', 1],
+    ['Make a mess of things.', 'C', -1],
+    ['Seldom feel blue.', 'S', 1],
+    ['Am not interested in abstract ideas.', 'O', -1],
+    ['Start conversations.', 'E', 1],
+    ["Am not interested in other people's problems.", 'A', -1],
+    ['Get chores done right away.', 'C', 1],
+    ['Am easily disturbed.', 'S', -1],
+    ['Have excellent ideas.', 'O', 1],
+    ['Have little to say.', 'E', -1],
+    ['Have a soft heart.', 'A', 1],
+    ['Often forget to put things back in their proper place.', 'C', -1],
+    ['Get upset easily.', 'S', -1],
+    ['Do not have a good imagination.', 'O', -1],
+    ['Talk to a lot of different people at parties.', 'E', 1],
+    ['Am not really interested in others.', 'A', -1],
+    ['Like order.', 'C', 1],
+    ['Change my mood a lot.', 'S', -1],
+    ['Am quick to understand things.', 'O', 1],
+    ["Don't like to draw attention to myself.", 'E', -1],
+    ['Take time out for others.', 'A', 1],
+    ['Shirk my duties.', 'C', -1],
+    ['Have frequent mood swings.', 'S', -1],
+    ['Use difficult words.', 'O', 1],
+    ["Don't mind being the center of attention.", 'E', 1],
+    ["Feel others' emotions.", 'A', 1],
+    ['Follow a schedule.', 'C', 1],
+    ['Get irritated easily.', 'S', -1],
+    ['Spend time reflecting on things.', 'O', 1],
+    ['Am quiet around strangers.', 'E', -1],
+    ['Make people feel at ease.', 'A', 1],
+    ['Am exacting in my work.', 'C', 1],
+    ['Often feel blue.', 'S', -1],
+    ['Am full of ideas.', 'O', 1]
+  ];
+
+  var OPTIONS = ['Very inaccurate', 'Moderately inaccurate', 'Neither accurate nor inaccurate', 'Moderately accurate', 'Very accurate'];
+
+  var TRAITS = [
+    { key: 'E', name: 'Extraversion', poles: ['Reserved', 'Outgoing'],
+      low: 'You recharge in quieter settings and tend to think before you speak. In meetings you may contribute less often but more deliberately.',
+      mid: 'You move comfortably between social energy and solitude, engaging when it matters and stepping back when it doesn’t.',
+      high: 'You draw energy from people and activity. You are likely to speak up, start conversations and enjoy being visible.' },
+    { key: 'A', name: 'Agreeableness', poles: ['Challenging', 'Accommodating'],
+      low: 'You are direct, skeptical and comfortable with conflict. You prioritise the task or the truth over keeping everyone happy.',
+      mid: 'You balance warmth with candour, cooperating readily but willing to push back when it counts.',
+      high: 'You are warm, considerate and attuned to others. People likely see you as supportive and easy to work with.' },
+    { key: 'C', name: 'Conscientiousness', poles: ['Flexible', 'Organized'],
+      low: 'You prefer spontaneity to structure and may find rigid plans confining. Deadlines can feel more like suggestions.',
+      mid: 'You can be organized when it matters while leaving room for improvisation.',
+      high: 'You are organized, dependable and detail-oriented. You like plans, follow through and hold a high bar for your work.' },
+    { key: 'S', name: 'Emotional Stability', poles: ['Reactive', 'Even-keeled'],
+      low: 'You feel stress and setbacks keenly, which can also make you alert to risks others miss. Mood may shift with circumstances.',
+      mid: 'You handle everyday pressure reasonably well, though some situations still get under your skin.',
+      high: 'You tend to stay calm under pressure and bounce back quickly. Setbacks rarely knock you off course for long.' },
+    { key: 'O', name: 'Intellect / Imagination', poles: ['Practical', 'Curious'],
+      low: 'You favour the concrete and proven over the abstract. You value practicality and what works today.',
+      mid: 'You are open to new ideas when they are useful, while staying grounded in the practical.',
+      high: 'You are curious, imaginative and drawn to ideas. You enjoy abstraction, reflection and finding new angles.' }
+  ];
+
+  var STORE = 'ipip50-progress-v1';
+  var state = { i: 0, answers: new Array(ITEMS.length).fill(null) };
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function clear() { try { localStorage.removeItem(STORE); } catch (e) {} }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE));
+      if (s && Array.isArray(s.answers) && s.answers.length === ITEMS.length) return s;
+    } catch (e) {}
+    return null;
+  }
+
+  function $(sel) { return root.querySelector(sel); }
+  function show(name) {
+    var screens = root.querySelectorAll('.ipip-screen');
+    for (var k = 0; k < screens.length; k++) {
+      screens[k].classList.toggle('is-active', screens[k].getAttribute('data-screen') === name);
+    }
+    current = name;
+  }
+  var current = 'intro';
+
+  // Build option buttons once
+  var optWrap = $('[data-options]');
+  OPTIONS.forEach(function (label, idx) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', 'false');
+    b.setAttribute('data-value', String(idx + 1));
+    b.innerHTML = '<span class="ipip-key">' + (idx + 1) + '</span><span></span>';
+    b.lastChild.textContent = label;
+    b.addEventListener('click', function () { answer(idx + 1); });
+    optWrap.appendChild(b);
+  });
+
+  function renderQuestion() {
+    var i = state.i, a = state.answers[i];
+    var txt = ITEMS[i][0]; $('[data-item]').textContent = txt.charAt(0).toLowerCase() + txt.slice(1);
+    var answered = state.answers.filter(function (x) { return x !== null; }).length;
+    $('[data-progress]').style.width = (answered / ITEMS.length * 100) + '%';
+    $('[data-count]').textContent = 'Question ' + (i + 1) + ' of ' + ITEMS.length;
+    var btns = optWrap.querySelectorAll('button');
+    for (var k = 0; k < btns.length; k++) {
+      var on = a === k + 1;
+      btns[k].setAttribute('aria-checked', on ? 'true' : 'false');
+      btns[k].tabIndex = (on || (a === null && k === 0)) ? 0 : -1;
+    }
+    $('[data-action="back"]').style.visibility = i === 0 ? 'hidden' : 'visible';
+    var next = $('[data-action="next"]');
+    next.disabled = a === null;
+    next.textContent = i === ITEMS.length - 1 ? 'See results' : 'Next';
+  }
+
+  var advanceTimer = null;
+  function answer(v) {
+    state.answers[state.i] = v;
+    save();
+    renderQuestion();
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(next, 220);
+  }
+  function next() {
+    clearTimeout(advanceTimer);
+    if (state.answers[state.i] === null) return;
+    if (state.i < ITEMS.length - 1) { state.i++; save(); renderQuestion(); }
+    else if (state.answers.every(function (x) { return x !== null; })) { showResults(); }
+    else { state.i = state.answers.indexOf(null); save(); renderQuestion(); }
+  }
+  function back() {
+    clearTimeout(advanceTimer);
+    if (state.i > 0) { state.i--; save(); renderQuestion(); }
+  }
+
+  function score() {
+    var raw = {};
+    TRAITS.forEach(function (t) { raw[t.key] = 0; });
+    ITEMS.forEach(function (item, i) {
+      var v = state.answers[i];
+      raw[item[1]] += item[2] === 1 ? v : 6 - v;
+    });
+    return TRAITS.map(function (t) {
+      var pct = Math.round((raw[t.key] - 10) / 40 * 100);
+      var band = pct < 40 ? 'low' : pct > 60 ? 'high' : 'mid';
+      return { trait: t, raw: raw[t.key], pct: pct, band: band };
+    });
+  }
+  var BAND_LABEL = { low: 'Low', mid: 'Moderate', high: 'High' };
+
+  function showResults() {
+    var results = score();
+    var wrap = $('[data-results]');
+    wrap.innerHTML = '';
+    results.forEach(function (r) {
+      var d = document.createElement('div');
+      d.className = 'ipip-trait';
+      d.innerHTML =
+        '<div class="ipip-trait-head"><h3 class="ipip-trait-name"></h3><span class="ipip-trait-score"></span></div>' +
+        '<div class="ipip-bar" role="img"><span></span></div>' +
+        '<div class="ipip-poles"><span></span><span></span></div><p></p>';
+      d.querySelector('.ipip-trait-name').textContent = r.trait.name;
+      d.querySelector('.ipip-trait-score').textContent = BAND_LABEL[r.band] + ' · ' + r.pct;
+      d.querySelector('.ipip-bar').setAttribute('aria-label', r.trait.name + ': ' + r.pct + ' out of 100');
+      d.querySelector('.ipip-bar > span').style.width = Math.max(r.pct, 2) + '%';
+      var poles = d.querySelectorAll('.ipip-poles span');
+      poles[0].textContent = r.trait.poles[0];
+      poles[1].textContent = r.trait.poles[1];
+      d.querySelector('p').textContent = r.trait[r.band];
+      wrap.appendChild(d);
+    });
+    root._ipipResults = results;
+    $('[data-progress]').style.width = '100%';
+    show('results');
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      root.dispatchEvent(new CustomEvent('ipip:complete', { bubbles: true, detail: results.map(function (r) {
+        return { trait: r.trait.name, score: r.pct, raw: r.raw, band: r.band };
+      }) }));
+    } catch (e) {}
+  }
+
+  function copyResults() {
+    var lines = ['My Big Five reading (IPIP-50):'];
+    (root._ipipResults || []).forEach(function (r) {
+      lines.push('• ' + r.trait.name + ': ' + r.pct + '/100 (' + BAND_LABEL[r.band] + ')');
+    });
+    lines.push(location.href.split('#')[0]);
+    var text = lines.join('\n'), toast = $('[data-toast]');
+    function done(ok) { toast.textContent = ok ? 'Copied to clipboard.' : 'Could not copy. Select and copy manually.'; setTimeout(function () { toast.textContent = ''; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else { done(false); }
+  }
+
+  function start() {
+    if (state.answers.every(function (x) { return x !== null; })) { showResults(); return; }
+    show('quiz'); renderQuestion();
+    var first = optWrap.querySelector('[tabindex="0"]'); if (first) first.focus({ preventScroll: true });
+  }
+  function restart() {
+    clear();
+    state = { i: 0, answers: new Array(ITEMS.length).fill(null) };
+    $('[data-resume]').hidden = true;
+    $('[data-action="start"]').textContent = 'Begin';
+    show('quiz'); renderQuestion();
+  }
+
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t || !root.contains(t)) return;
+    var a = t.getAttribute('data-action');
+    if (a === 'start') start();
+    else if (a === 'restart') restart();
+    else if (a === 'next') next();
+    else if (a === 'back') back();
+    else if (a === 'copy') copyResults();
+  });
+
+  root.addEventListener('keydown', function (e) {
+    if (current !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); answer(+e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); back(); }
+    else if (e.key === 'Enter' && e.target.getAttribute('role') !== 'radio') { next(); }
+    else if (e.target.getAttribute('role') === 'radio' && /^Arrow/.test(e.key)) {
+      e.preventDefault();
+      var btns = Array.prototype.slice.call(optWrap.querySelectorAll('button'));
+      var idx = btns.indexOf(e.target) + (/Right|Down/.test(e.key) ? 1 : -1);
+      idx = (idx + btns.length) % btns.length;
+      btns[idx].focus();
+    }
+  });
+  root.tabIndex = -1;
+
+  // Resume saved progress
+  var saved = load();
+  if (saved && saved.answers.some(function (x) { return x !== null; })) {
+    state = saved;
+    var n = saved.answers.filter(function (x) { return x !== null; }).length;
+    $('[data-action="start"]').textContent = n === ITEMS.length ? 'View my results' : 'Resume (' + n + '/' + ITEMS.length + ')';
+    $('[data-resume]').hidden = false;
+  }
+})();
+</script>
+</div>
